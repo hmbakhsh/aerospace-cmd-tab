@@ -1,0 +1,36 @@
+# Push a tag like v1.1 to build the app and publish it as the latest release.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import the signing certificate
+        env:
+          SIGNING_P12: ${{ secrets.SIGNING_P12 }}
+        run: |
+          KC="$RUNNER_TEMP/signing.keychain-db"
+          security create-keychain -p ci "$KC"
+          security set-keychain-settings "$KC"
+          security unlock-keychain -p ci "$KC"
+          base64 -D <<<"$SIGNING_P12" >"$RUNNER_TEMP/signing.p12"
+          security import "$RUNNER_TEMP/signing.p12" -k "$KC" -P aerospace-cmd-tab -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" login.keychain-db
+      - run: VERSION="${GITHUB_REF_NAME#v}" REQUIRE_SIGNING=1 app/build.sh
+      - name: Check the zip as shipped
+        run: |
+          mkdir "$RUNNER_TEMP/check"
+          ditto -x -k dist/AeroSpace-Cmd-Tab.zip "$RUNNER_TEMP/check"
+          APP="$RUNNER_TEMP/check/AeroSpace Cmd-Tab.app"
+          codesign --verify --deep --strict "$APP"
+          codesign -d -r- "$APP" 2>&1 | grep 'certificate leaf'
+          [[ "$("$APP/Contents/MacOS/aerospace-cmd-tab" --version)" == "${GITHUB_REF_NAME#v}" ]]
+      - run: gh release create "$GITHUB_REF_NAME" dist/AeroSpace-Cmd-Tab.zip --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
