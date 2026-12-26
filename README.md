@@ -3,7 +3,7 @@
 A ⌘Tab window switcher for the [AeroSpace](https://github.com/nikitabobko/AeroSpace) tiling window manager on macOS.
 
 <p align="center">
-  <img src="docs/list.png" width="580" alt="Switcher listing six windows with workspace, app icon and title">
+  <img src="docs/list.webp" width="820" alt="Switcher listing six windows with workspace, app icon and title">
 </p>
 
 The macOS switcher lists apps and knows nothing about AeroSpace workspaces. This one lists every window on every workspace, most recently used first. Pick one and AeroSpace takes you to it.
