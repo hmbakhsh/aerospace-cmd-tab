@@ -56,6 +56,26 @@ func handOverToLaunchd() {
     log("launchd refused; running directly")
 }
 
+/// `brew upgrade` quits the app before replacing it. When something other than
+/// our Quit item ends us, wait for a new version to land and open it. After an
+/// uninstall none does, and the wait gives up.
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationWillTerminate(_ n: Notification) {
+        guard underLaunchd, !quitFromMenu else { return }
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/bash")
+        p.arguments = ["-c", """
+            for _ in {1..120}; do
+              sleep 1
+              v="$(defaults read "$1/Contents/Info" CFBundleShortVersionString 2>/dev/null)" || continue
+              [[ "$v" == "$2" ]] || { sleep 2; exec open "$1"; }
+            done
+            """, "reopen", Bundle.main.bundlePath, appVersion]
+        try? p.run()
+    }
+}
+var quitFromMenu = false
+
 /// Exit non-zero, so launchd starts us again (the new version, after an update).
 func restart() {
     if underLaunchd { exit(75) }

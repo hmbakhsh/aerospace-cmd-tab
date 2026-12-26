@@ -15,6 +15,7 @@ You need macOS 14 or later and AeroSpace 0.21 or later.
 ```bash
 brew trust --cask hmbakhsh/tap/aerospace-cmd-tab
 brew install --cask hmbakhsh/tap/aerospace-cmd-tab
+open -a "AeroSpace Cmd-Tab"
 ```
 
 Without Homebrew:
@@ -23,7 +24,7 @@ Without Homebrew:
 curl -fsSL https://raw.githubusercontent.com/hmbakhsh/aerospace-cmd-tab/main/install.sh | bash
 ```
 
-Then allow **AeroSpace Cmd-Tab** in **System Settings → Privacy & Security → Accessibility**. On macOS 27.3 and later the setting is under **System & App Protection Override**. The app needs it to catch ⌘Tab.
+It starts at login from then on. Allow **AeroSpace Cmd-Tab** in **System Settings → Privacy & Security → Accessibility**. On macOS 27.3 and later the setting is under **System & App Protection Override**. The app needs it to catch ⌘Tab.
 
 Until you allow it, and whenever AeroSpace isn't running, ⌘Tab opens the macOS switcher as usual.
 

@@ -38,7 +38,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
         action("Update automatically", #selector(toggleAutoUpdate), on: Settings.autoUpdate)
         menu.addItem(.separator())
         action("Show switcher", #selector(preview))
-        menu.addItem(NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: ""))
+        action("Quit", #selector(quit))
     }
 
     func action(_ title: String, _ sel: Selector, on: Bool = false) {
@@ -71,6 +71,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     @objc func allowAccessibility() { requestAccessibility(); openPrivacyPane("Accessibility") }
     @objc func allowScreenRecording() { requestScreenRecording(); openPrivacyPane("ScreenCapture") }
+    @objc func quit() { quitFromMenu = true; NSApp.terminate(nil) }
     @objc func update() { Updater.check(manual: true) }
     @objc func toggleAutoUpdate() { Settings.d.set(!Settings.autoUpdate, forKey: "autoUpdate") }
     @objc func toggleTitles() { Settings.d.set(!Settings.showTitles, forKey: "showTitles") }

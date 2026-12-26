@@ -26,6 +26,8 @@ if !debugShow { handOverToLaunchd() }
 
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
+let delegate = AppDelegate()
+app.delegate = delegate
 let switcher = Switcher()
 let keys = Keys(switcher)
 let menuBar: MenuBar? = debugShow ? nil : MenuBar()
