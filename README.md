@@ -24,7 +24,13 @@ Without Homebrew:
 curl -fsSL https://raw.githubusercontent.com/hmbakhsh/aerospace-cmd-tab/main/install.sh | bash
 ```
 
-It starts at login from then on. Allow **AeroSpace Cmd-Tab** in **System Settings → Privacy & Security → Accessibility**. On macOS 27.3 and later the setting is under **System & App Protection Override**. The app needs it to catch ⌘Tab.
+It starts at login from then on. Allow **AeroSpace Cmd-Tab** in **System Settings → Privacy & Security**. The app needs this to catch ⌘Tab. The section depends on your macOS version:
+
+| macOS | Section |
+| --- | --- |
+| 14 to 26 | Accessibility |
+| 27.0 to 27.2 | Device Control and Data Access |
+| 27.3 and later | System & App Protection Override |
 
 Until you allow it, and whenever AeroSpace isn't running, ⌘Tab opens the macOS switcher as usual.
 
@@ -75,7 +81,7 @@ Without Homebrew, quit it from the menu bar, then delete the app and `~/Library/
 
 ## Troubleshooting
 
-- **⌘Tab still opens the macOS switcher:** the menu bar icon shows **Allow Accessibility…** if the permission is missing. If it's already on in System Settings, turn it off and on again.
+- **⌘Tab still opens the macOS switcher:** the menu bar icon shows **Allow ⌘Tab Access…** if the permission is missing. If it's already on in System Settings, turn it off and on again.
 - **Previews show app icons:** choose **Allow Screen Recording…** from the menu bar icon. The app restarts itself once you allow it. Windows with nothing to capture always show their icon.
 - **Anything else:** open an issue with `~/Library/Logs/aerospace-cmd-tab.log`.
 

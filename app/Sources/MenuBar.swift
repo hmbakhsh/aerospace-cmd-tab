@@ -20,7 +20,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
         let header = NSMenuItem(title: "\(appName) \(appVersion)", action: nil, keyEquivalent: "")
         header.isEnabled = false
         menu.addItem(header)
-        if !AXIsProcessTrusted() { action("Allow Accessibility…", #selector(allowAccessibility)) }
+        if !AXIsProcessTrusted() { action("Allow ⌘Tab Access…", #selector(allowAccessibility)) }
         if Settings.style == .previews, !CGPreflightScreenCaptureAccess() {
             action("Allow Screen Recording…", #selector(allowScreenRecording))
         }
