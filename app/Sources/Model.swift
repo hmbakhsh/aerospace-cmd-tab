@@ -40,7 +40,7 @@ func workspaceOrder(_ a: String, _ b: String) -> Bool {
     }
 }
 
-/// Window-server sizes for these ids; ids it doesn't know are left out.
+/// Window-server sizes, excluding fully transparent overlays.
 func windowSizes(_ ids: [CGWindowID]) -> [CGWindowID: CGSize] {
     guard !ids.isEmpty else { return [:] }
     // The array holds raw window ids, not NSNumbers.
@@ -53,6 +53,9 @@ func windowSizes(_ ids: [CGWindowID]) -> [CGWindowID: CGSize] {
     for w in info {
         guard let n = w[kCGWindowNumber as String] as? UInt32, let b = w[kCGWindowBounds as String],
               let r = CGRect(dictionaryRepresentation: b as! CFDictionary) else { continue }
+        // Grok Bot's “Sand” overlays have full display bounds even when invisible.
+        if (w[kCGWindowLayer as String] as? Int ?? 0) > 0,
+           (w[kCGWindowAlpha as String] as? Double) == 0 { continue }
         out[n] = r.size
     }
     return out
@@ -81,7 +84,7 @@ func fetchWindows() -> (wins: [Win], focused: CGWindowID) {
         guard f.count == 5, let id = UInt32(f[0]), !hidden.contains(f[1]) else { continue }
         wins.append(Win(id: id, workspace: f[1], bundleId: f[2], app: f[3], title: f[4]))
     }
-    // Not real: gone from the window server, or (near) zero size.
+    // Skip missing windows, transparent overlays and negligible sizes.
     let sizes = windowSizes(wins.map(\.id))
     wins.removeAll { w in sizes[w.id].map { $0.width <= 1 || $0.height <= 1 } ?? true }
     return (wins, focused)
